@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do App</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        background:#f4f4f4;
+        display:flex;
+        justify-content:center;
+        align-items:flex-start;
+        min-height:100vh;
+        padding:30px;
+    }
+
+    .container{
+        width:100%;
+        max-width:700px;
+        background:#fff;
+        padding:20px;
+        border-radius:10px;
+        box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1{
+        text-align:center;
+        margin-bottom:20px;
+        color:#333;
+    }
+
+    .task-form{
+        display:grid;
+        grid-template-columns:2fr 1fr 1fr auto;
+        gap:10px;
+        margin-bottom:20px;
+    }
+
+    input, button{
+        padding:10px;
+        border:1px solid #ccc;
+        border-radius:5px;
+    }
+
+    button{
+        background:#007bff;
+        color:white;
+        border:none;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#0056b3;
+    }
+
+    ul{
+        list-style:none;
+    }
+
+    li{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        background:#f9f9f9;
+        padding:12px;
+        margin-bottom:10px;
+        border-radius:5px;
+        border-left:5px solid #007bff;
+    }
+
+    .completed{
+        text-decoration:line-through;
+        color:gray;
+        border-left-color:green;
+    }
+
+    .task-info{
+        flex:1;
+    }
+
+    .task-date{
+        font-size:12px;
+        color:#666;
+        margin-top:5px;
+    }
+
+    .actions button{
+        margin-left:5px;
+        padding:6px 10px;
+    }
+
+    .complete-btn{
+        background:green;
+    }
+
+    .edit-btn{
+        background:orange;
+    }
+
+    .delete-btn{
+        background:red;
+    }
+
+    @media(max-width:600px){
+        .task-form{
+            grid-template-columns:1fr;
+        }
+
+        li{
+            flex-direction:column;
+            align-items:flex-start;
+        }
+
+        .actions{
+            margin-top:10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 To-Do List App</h1>
+
+    <div class="task-form">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <input type="date" id="taskDate">
+        <input type="time" id="taskTime">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        if(task.completed){
+            li.classList.add("completed");
+        }
+
+        li.innerHTML = `
+            <div class="task-info">
+                <strong>${task.text}</strong>
+                <div class="task-date">
+                    📅 ${task.date || "No Date"} ⏰ ${task.time || "No Time"}
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="complete-btn"
+                    onclick="toggleComplete(${index})">
+                    ${task.completed ? "Undo" : "Done"}
+                </button>
+
+                <button class="edit-btn"
+                    onclick="editTask(${index})">
+                    Edit
+                </button>
+
+                <button class="delete-btn"
+                    onclick="deleteTask(${index})">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        taskList.appendChild(li);
+    });
+}
+
+function addTask() {
+    const taskInput = document.getElementById("taskInput");
+    const taskDate = document.getElementById("taskDate");
+    const taskTime = document.getElementById("taskTime");
+
+    if(taskInput.value.trim() === ""){
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push({
+        text: taskInput.value,
+        date: taskDate.value,
+        time: taskTime.value,
+        completed: false
+    });
+
+    taskInput.value = "";
+    taskDate.value = "";
+    taskTime.value = "";
+
+    saveTasks();
+    renderTasks();
+}
+
+function toggleComplete(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    renderTasks();
+}
+
+function editTask(index) {
+    let newTask = prompt("Edit Task:", tasks[index].text);
+
+    if(newTask !== null && newTask.trim() !== ""){
+        tasks[index].text = newTask;
+        saveTasks();
+        renderTasks();
+    }
+}
+
+function deleteTask(index) {
+    if(confirm("Delete this task?")){
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+    }
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
